@@ -1,312 +1,206 @@
-import os
-import csv
-from pathlib import Path
-from langchain_groq import ChatGroq
-from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain_core.output_parsers import StrOutputParser
-from langchain.agents import create_agent
-
-MODEL = "openai/gpt-oss-20b"
-BASE = Path(__file__).resolve().parent
-
-BAKERY = """
-ROLE: Friendly assistant for Sweet Crumbs Home Bakery.
-
-FACTS:
-Vanilla cake: Rs 500
-Chocolate cake: Rs 650
-Cupcake: Rs 80
-Orders need 24 hours notice.
-All cakes have eggless versions.
-
-RULES:
-Never promise delivery time or place.
-Never confirm orders.
-For unknown information say:
-"I'll check with the owner."
-Calculate totals carefully.
+ # Day 03 - Your First AI Agent with LangChain
+
+## Drive Ready - AI Agents | OPC Initiative 2026
+
+Student: Janapa Yasaswini
+Roll Number: 24P31A0594
+
+## Objective
+
+To understand AI agent foundations, implement
+LangChain-based assistants and evaluate their
+performance using automated regression testing.
+
+## Concepts Covered
+
+- Chatbot vs AI Agent
+- Traditional AI, Generative AI and Agentic AI
+- Four components of an AI Agent
+- ReAct architecture
+- LangChain
+- Prompt Templates
+- Conversation Memory
+- Output Parsers
+- Automated Testing
+- Temperature Experimentation
+
+## Technology Stack
+
+- Python
+- LangChain
+- Groq API
+- GPT-OSS-20B
+- CSV
+- VS Code
+
+## Case Study 1 - Sweet Crumbs Home Bakery
 
-FORMAT:
-Friendly English or Telugu, under 50 words.
-"""
+| Product | Price |
+|---------|-------|
+| Vanilla Cake | Rs 500 |
+| Chocolate Cake | Rs 650 |
+| Cupcake | Rs 80 |
 
-PIXEL = """
-ROLE: Friendly assistant for Pixel Studio.
+Business Rules:
 
-FACTS:
-Logo design: Rs 500
-Poster design: Rs 300
-Social media banner: Rs 400
-Design requests need 48 hours notice.
+- Orders require 24 hours notice.
+- Eggless options are available.
+- Unknown information is referred to the owner.
+- No false delivery promises.
+- Responses remain short and friendly.
 
-RULES:
-Never promise delivery or confirm bookings.
-For unknown information say:
-"I'll check with the owner."
+## Case Study 2 - Pixel Studio
 
-FORMAT:
-Friendly English or Telugu, under 50 words.
-"""
+Pixel Studio is a demonstration digital design
+business that provides affordable design services.
 
-IMPROVED = PIXEL + """
-For quantity questions, multiply unit price
-by quantity and state the total in digits.
-"""
+| Service | Price |
+|---------|-------|
+| Logo Design | Rs 500 |
+| Poster Design | Rs 300 |
+| Social Media Banner | Rs 400 |
 
-SERVICES = {
-    "logo design": 500,
-    "poster design": 300,
-    "social media banner": 400
-}
+Design requests require 48 hours notice.
 
+## Architecture
 
-def get_price(item: str, qty: int = 1) -> int:
-    if type(qty) is not int or qty <= 0:
-        raise ValueError("Invalid quantity")
+```mermaid
+flowchart TD
+    A[Customer Input] --> B[Prompt Template]
+    B --> C[Conversation Memory]
+    C --> D[Groq LLM]
+    D --> E[Output Parser]
+    E --> F[Final Response]
+```
 
-    return SERVICES[item.lower().strip()] * qty
+## Agent Components
 
+| Component | Purpose |
+|-----------|---------|
+| Brain | LLM for processing requests |
+| Instructions | System prompt and business rules |
+| Memory | Recent conversation history |
+| Tools | External functions and actions |
 
-def is_available(item: str) -> bool:
-    return item.lower().strip() in SERVICES
+Day 3 introduces the agent architecture.
+Actual tool registration is planned for Day 4.
 
+## Features
 
-def make_chain(system, temperature=0.3):
-    llm = ChatGroq(
-        model=MODEL,
-        temperature=temperature,
-        timeout=30,
-        max_retries=1
-    )
+- Bakery chatbot
+- Pixel Studio chatbot
+- Conversation memory
+- Memory reset functionality
+- Automated CSV-based testing
+- Prompt improvement comparison
+- Temperature experimentation
+- LangChain agent demonstration
+- Python functions for Day 4
+- Error handling
 
-    prompt = ChatPromptTemplate.from_messages([
-        ("system", system),
-        MessagesPlaceholder("history"),
-        ("human", "{question}")
-    ])
+## Student Contribution - 30%
 
-    return prompt | llm | StrOutputParser()
+The student implementation includes:
 
+1. Creating a custom business assistant.
+2. Preparing ten business test cases.
+3. Comparing baseline and improved prompts.
+4. Comparing different temperature settings.
+5. Preparing business functions for Day 4.
+6. Calculating automated test accuracy.
 
-def chat(system):
-    chain = make_chain(system)
-    history = []
+## File Structure
 
-    print("Type /reset to clear memory.")
-    print("Type exit to return.")
+```text
+Day-3/
+    task.py
+    README.md
+    tests.csv
+    bakery_tests.csv
+```
 
-    while True:
-        question = input("Customer: ").strip()
+## Installation
 
-        if question.lower() == "exit":
-            return
+```bash
+python -m pip install -U langchain langchain-groq
+```
 
-        if question == "/reset":
-            history.clear()
-            print("Memory cleared.")
-            continue
+## API Configuration
 
-        if not question:
-            continue
+Configure the Groq API key using PowerShell.
 
-        try:
-            answer = chain.invoke({
-                "history": history,
-                "question": question
-            })
+```powershell
+$env:GROQ_API_KEY="YOUR_API_KEY"
+```
 
-            history.extend([
-                ("human", question),
-                ("ai", answer)
-            ])
+Never upload API keys to GitHub.
 
-            history = history[-8:]
+## Execution
 
-            print("Assistant:", answer)
+```bash
+python task.py
+```
 
-        except Exception as e:
-            print("Request failed:", type(e).__name__)
+## Application Menu
 
+1. Bakery Chatbot
+2. Bakery Tests
+3. Pixel Studio Chatbot
+4. Prompt and Temperature Experiments
+5. LangChain Agent Preview
+6. Day-4 Function Demo
+7. Exit
 
-def run_tests(system, filename, temperature=0.3):
-    chain = make_chain(system, temperature)
+## Testing Strategy
 
-    with (BASE / filename).open(
-        encoding="utf-8", newline=""
-    ) as file:
-        rows = list(csv.DictReader(file))
+Each test contains a customer question and an
+expected keyword or value.
 
-    passed = 0
-    errors = 0
-    outcomes = []
+The program compares the generated response
+with the expected result.
 
-    for row in rows:
-        try:
-            answer = chain.invoke({
-                "history": [],
-                "question": row["question"]
-            })
+Accuracy = Passed Tests / Total Tests * 100
 
-            expected = row["must_include"]
+Keyword matching is a basic evaluation method
+and does not guarantee complete answer correctness.
 
-            ok = expected.casefold() in answer.casefold()
+## Experiment Results
 
-            passed += int(ok)
-            status = "PASS" if ok else "FAIL"
-            outcomes.append(status)
+| Experiment | Total Tests | Passed |
+|------------|-------------|--------|
+| Bakery Assistant | 5 | Pending |
+| Baseline Prompt | 10 | Pending |
+| Improved Prompt | 10 | Pending |
+| Temperature 1.0 - Run 1 | 10 | Pending |
+| Temperature 1.0 - Run 2 | 10 | Pending |
 
-            print("\nQuestion:", row["question"])
-            print("Answer:", answer)
-            print("Result:", status)
+Actual results will be recorded after execution.
 
-        except Exception as e:
-            errors += 1
-            outcomes.append("ERROR")
-            print("ERROR:", type(e).__name__)
+## Learning Outcomes
 
-    total = len(rows)
+- Understood the foundations of AI agents.
+- Learned to build LangChain applications.
+- Implemented short-term conversation memory.
+- Created automated regression tests.
+- Understood the effect of prompt engineering.
+- Explored temperature-based response variation.
+- Prepared reusable functions for tool calling.
 
-    print("\n========== TEST RESULTS ==========")
-    print("Passed:", passed)
-    print("Total:", total)
-    print("Errors:", errors)
+## Day 4 Preparation
 
-    if total:
-        print(f"Accuracy: {passed / total:.0%}")
+The following Python functions are prepared:
 
-    return passed, total, errors, outcomes
+- get_price(item, qty)
+- is_available(item)
 
+These functions can be converted into agent tools
+using the LangChain @tool decorator.
 
-def experiments():
-    results = {}
+## Conclusion
 
-    cases = [
-        ("Baseline", PIXEL, 0.3),
-        ("Improved", IMPROVED, 0.3),
-        ("High Temperature 1", IMPROVED, 1.0),
-        ("High Temperature 2", IMPROVED, 1.0)
-    ]
+Day 3 establishes the foundation for building
+intelligent business assistants using LangChain,
+structured prompts, memory and automated testing.
 
-    for label, system, temp in cases:
-        print("\n---", label, "---")
-
-        results[label] = run_tests(
-            system, "tests.csv", temp
-        )
-
-    print("\n========== COMPARISON ==========")
-
-    for label, result in results.items():
-        passed, total, errors, outcomes = result
-
-        print(f"{label}: {passed}/{total}")
-        print("API Errors:", errors)
-
-    if not any(r[2] for r in results.values()):
-        improvement = (
-            results["Improved"][0]
-            - results["Baseline"][0]
-        )
-
-        print("Improvement:", improvement)
-
-        changed = (
-            results["High Temperature 1"][3]
-            != results["High Temperature 2"][3]
-        )
-
-        print("Test outcomes changed:", changed)
-
-    else:
-        print("Resolve API errors before comparison.")
-
-
-def agent_demo():
-    llm = ChatGroq(
-        model=MODEL,
-        temperature=0.3,
-        timeout=30
-    )
-
-    agent = create_agent(
-        model=llm,
-        tools=[],
-        system_prompt=BAKERY
-    )
-
-    result = agent.invoke({
-        "messages": [
-            {
-                "role": "user",
-                "content": "Do you make eggless cakes?"
-            }
-        ]
-    })
-
-    print(result["messages"][-1].content)
-
-
-def main():
-    key = os.getenv("GROQ_API_KEY", "").strip()
-
-    if not key:
-        print("Please configure your GROQ_API_KEY.")
-        return
-
-    os.environ["GROQ_API_KEY"] = key
-
-    while True:
-        print("\n========== DRIVE READY | DAY 3 ==========")
-        print("1. Bakery Chatbot")
-        print("2. Bakery Tests")
-        print("3. Pixel Studio Chatbot")
-        print("4. Prompt and Temperature Experiments")
-        print("5. LangChain Agent Preview")
-        print("6. Day-4 Function Demo")
-        print("7. Exit")
-
-        choice = input("Choose: ").strip()
-
-        try:
-            if choice == "1":
-                chat(BAKERY)
-
-            elif choice == "2":
-                run_tests(BAKERY, "bakery_tests.csv")
-
-            elif choice == "3":
-                chat(IMPROVED)
-
-            elif choice == "4":
-                experiments()
-
-            elif choice == "5":
-                agent_demo()
-
-            elif choice == "6":
-                print("Two posters: Rs",
-                      get_price("poster design", 2))
-
-                print("Logo design listed:",
-                      is_available("logo design"))
-
-                print("Video editing listed:",
-                      is_available("video editing"))
-
-            elif choice == "7":
-                print("Goodbye!")
-                break
-
-            else:
-                print("Invalid choice.")
-
-        except Exception as e:
-            print("Operation failed:", type(e).__name__)
-
-
-if __name__ == "__main__":
-    try:
-        main()
-
-    except (KeyboardInterrupt, EOFError):
-        print("\nGoodbye!")
+The next stage introduces real tool execution
+and business automation.
