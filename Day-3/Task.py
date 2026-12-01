@@ -22,6 +22,7 @@ All cakes have eggless versions.
 RULES:
 Never promise delivery time or place.
 Never confirm orders.
+Never invent business information.
 For unknown information say:
 "I'll check with the owner."
 Calculate totals carefully.
@@ -41,6 +42,7 @@ Design requests need 48 hours notice.
 
 RULES:
 Never promise delivery or confirm bookings.
+Never invent business information.
 For unknown information say:
 "I'll check with the owner."
 
@@ -61,13 +63,22 @@ SERVICES = {
 
 
 def get_price(item: str, qty: int = 1) -> int:
+    """Calculate the total price of a design service."""
+
     if type(qty) is not int or qty <= 0:
         raise ValueError("Invalid quantity")
 
-    return SERVICES[item.lower().strip()] * qty
+    item = item.lower().strip()
+
+    if item not in SERVICES:
+        raise ValueError("Service not available")
+
+    return SERVICES[item] * qty
 
 
 def is_available(item: str) -> bool:
+    """Check whether a service exists in the catalogue."""
+
     return item.lower().strip() in SERVICES
 
 
@@ -96,12 +107,12 @@ def chat(system):
     print("Type exit to return.")
 
     while True:
-        question = input("Customer: ").strip()
+        question = input("\nCustomer: ").strip()
 
         if question.lower() == "exit":
             return
 
-        if question == "/reset":
+        if question.lower() == "/reset":
             history.clear()
             print("Memory cleared.")
             continue
@@ -156,6 +167,7 @@ def run_tests(system, filename, temperature=0.3):
             outcomes.append(status)
 
             print("\nQuestion:", row["question"])
+            print("Expected:", expected)
             print("Answer:", answer)
             print("Result:", status)
 
@@ -168,11 +180,23 @@ def run_tests(system, filename, temperature=0.3):
 
     print("\n========== TEST RESULTS ==========")
     print("Passed:", passed)
+    print("Failed:", total - passed - errors)
     print("Total:", total)
     print("Errors:", errors)
 
     if total:
-        print(f"Accuracy: {passed / total:.0%}")
+        accuracy = passed / total
+
+        print(f"Accuracy: {accuracy:.0%}")
+
+        if errors:
+            print("Resolve API errors before evaluation.")
+
+        elif accuracy >= 0.8:
+            print("Target achieved!")
+
+        else:
+            print("Prompt improvement required.")
 
     return passed, total, errors, outcomes
 
@@ -199,8 +223,11 @@ def experiments():
     for label, result in results.items():
         passed, total, errors, outcomes = result
 
-        print(f"{label}: {passed}/{total}")
+        print(f"\n{label}: {passed}/{total}")
         print("API Errors:", errors)
+
+        if total:
+            print(f"Accuracy: {passed / total:.0%}")
 
     if not any(r[2] for r in results.values()):
         improvement = (
@@ -208,7 +235,7 @@ def experiments():
             - results["Baseline"][0]
         )
 
-        print("Improvement:", improvement)
+        print("\nImprovement in passed tests:", improvement)
 
         changed = (
             results["High Temperature 1"][3]
@@ -243,7 +270,41 @@ def agent_demo():
         ]
     })
 
+    print("\n========== AGENT PREVIEW ==========")
     print(result["messages"][-1].content)
+    print("Actual tool calling will be added on Day-4.")
+
+
+def function_demo():
+    print("\n========== DAY-4 FUNCTION DEMO ==========")
+
+    print("Two posters: Rs",
+          get_price("poster design", 2))
+
+    print("Two logos: Rs",
+          get_price("logo design", 2))
+
+    print("Logo design listed:",
+          is_available("logo design"))
+
+    print("Video editing listed:",
+          is_available("video editing"))
+
+
+def business_classification():
+    print("\n========== AGENT OR NOT? ==========")
+
+    print("\n1. Calculate design prices")
+    print("Technology: Plain Python")
+    print("Reason: Fixed calculation")
+
+    print("\n2. Generate promotional content")
+    print("Technology: One LLM Call")
+    print("Reason: Text generation")
+
+    print("\n3. Manage customer bookings")
+    print("Technology: AI Agent")
+    print("Reason: Multiple tools and decisions")
 
 
 def main():
@@ -256,14 +317,18 @@ def main():
     os.environ["GROQ_API_KEY"] = key
 
     while True:
-        print("\n========== DRIVE READY | DAY 3 ==========")
+        print("\n======================================")
+        print("       DRIVE READY | DAY 03")
+        print("======================================")
         print("1. Bakery Chatbot")
         print("2. Bakery Tests")
         print("3. Pixel Studio Chatbot")
         print("4. Prompt and Temperature Experiments")
         print("5. LangChain Agent Preview")
         print("6. Day-4 Function Demo")
-        print("7. Exit")
+        print("7. Business Task Classification")
+        print("8. Exit")
+        print("======================================")
 
         choice = input("Choose: ").strip()
 
@@ -284,16 +349,12 @@ def main():
                 agent_demo()
 
             elif choice == "6":
-                print("Two posters: Rs",
-                      get_price("poster design", 2))
-
-                print("Logo design listed:",
-                      is_available("logo design"))
-
-                print("Video editing listed:",
-                      is_available("video editing"))
+                function_demo()
 
             elif choice == "7":
+                business_classification()
+
+            elif choice == "8":
                 print("Goodbye!")
                 break
 
