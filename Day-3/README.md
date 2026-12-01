@@ -204,3 +204,11 @@ structured prompts, memory and automated testing.
 
 The next stage introduces real tool execution
 and business automation.
+
+## Agent or Not? - Business Task Classification
+
+| Business Task | Technology | Reason |
+|---------------|------------|--------|
+| Calculate design prices | Plain Python | Fixed calculation |
+| Generate promotional content | One LLM Call | Text generation |
+| Manage customer bookings | AI Agent | Requires multiple tools and decisions |
