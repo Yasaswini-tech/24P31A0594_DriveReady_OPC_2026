@@ -2,6 +2,18 @@
 
 ## Drive Ready – AI Agents | OPC Initiative 2026
 
+## 👩‍💻 Student Details
+
+| Details     | Information                      |
+| ----------- | -------------------------------- |
+| Name        | Janapa Yasaswini                 |
+| Roll Number | 24P31A0594                       |
+| Institution | Aditya University                |
+| Department  | Computer Science and Engineering |
+| Program     | Drive Ready – AI Agents          |
+| Initiative  | One Person Company (OPC) 2026    |
+
+
 ### Objective
 
 To understand AI agents, agent architecture, the agent loop and LangChain fundamentals by developing and evaluating an AI-powered business assistant for GreenLeaf Plant Nursery.
